@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>약국 수익 향상 프로그램 · 주간 OTC 마켓 인텔리전스</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+<style>
+  :root{
+    --bg:#F4F7F4;
+    --surface:#FFFFFF;
+    --surface-2:#FBFDFB;
+    --ink:#13201A;
+    --ink-soft:#46544C;
+    --muted:#8B968D;
+    --line:#E4EAE4;
+    --line-strong:#D2DBD3;
+
+    --brand:#2E6B57;
+    --brand-deep:#1F4E3F;
+    --brand-soft:#E7F1EB;
+
+    --up:#B84A33;
+    --up-soft:#F8E7E2;
+    --down:#2A6E8E;
+    --down-soft:#E1EDF2;
+    --flat:#74807A;
+    --flat-soft:#EDF1ED;
+
+    --ok:#2E6B57;     --ok-soft:#E7F1EB;
+    --warn:#A9772A;   --warn-soft:#F6EBD6;
+    --low:#BC6A2C;    --low-soft:#F6E7D6;
+    --caution:#AF3C2D;--caution-soft:#F6E1DC;
+
+    --mono:'Spline Sans Mono','SF Mono',ui-monospace,Menlo,monospace;
+    --sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+
+    --r:14px;
+    --r-sm:9px;
+    --maxw:1140px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+  /* ---------- 마스트헤드 ---------- */
+  .masthead{border-top:3px solid var(--brand);background:var(--surface);border-bottom:1px solid var(--line);}
+  .masthead-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px 0 22px;}
+  .brandblock{display:flex;align-items:center;gap:14px;}
+  .mark{width:42px;height:42px;border-radius:11px;flex:none;background:var(--brand);position:relative;box-shadow:0 4px 14px rgba(46,107,87,.28);}
+  .mark::before,.mark::after{content:"";position:absolute;background:#fff;border-radius:2px;top:50%;left:50%;transform:translate(-50%,-50%);}
+  .mark::before{width:18px;height:5px;}
+  .mark::after{width:5px;height:18px;}
+  .titles h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+  .titles .sub{margin:2px 0 0;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;color:var(--brand);text-transform:uppercase;}
+  .issue{text-align:right;}
+  .issue .tag{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+  .issue .week{font-size:17px;font-weight:800;letter-spacing:-0.02em;margin-top:2px;}
+  .issue .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+  /* ---------- 카테고리 탭 ---------- */
+  .tabbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);}
+  .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tabs button{
+    appearance:none;border:none;background:none;cursor:pointer;font-family:var(--sans);
+    font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--muted);
+    padding:15px 17px 13px;border-bottom:2.5px solid transparent;white-space:nowrap;transition:.15s;
+  }
+  .tabs button:hover{color:var(--ink-soft);}
+  .tabs button.active{color:var(--brand);border-bottom-color:var(--brand);}
+  .tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:-4px;border-radius:6px;}
+
+  /* ---------- 섹션 공통 ---------- */
+  section{padding:40px 0 8px;}
+  .eyebrow{display:flex;align-items:baseline;gap:11px;margin-bottom:18px;}
+  .eyebrow .no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--brand);letter-spacing:.08em;}
+  .eyebrow h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-0.03em;}
+  .eyebrow .hint{margin-left:auto;font-size:12px;color:var(--muted);}
+
+  /* ---------- 01 시그널 ---------- */
+  .signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+  .sig{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 17px;position:relative;overflow:hidden;}
+  .sig::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .sig.price::before{background:var(--up);}
+  .sig.stock::before{background:var(--down);}
+  .sig .kind{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:100px;}
+  .sig.price .kind{background:var(--up-soft);color:var(--up);}
+  .sig.stock .kind{background:var(--down-soft);color:var(--down);}
+  .sig h3{margin:11px 0 5px;font-size:15px;font-weight:700;letter-spacing:-0.02em;}
+  .sig p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .sig .em{color:var(--up);font-weight:700;}
+
+  /* ---------- 02 성분별 비교 ---------- */
+  .groupbar{display:flex;align-items:center;gap:10px;background:var(--brand-deep);color:#fff;border-radius:var(--r);padding:13px 18px;margin-bottom:6px;}
+  .groupbar .gico{font-size:16px;}
+  .groupbar .gname{font-weight:700;font-size:15px;letter-spacing:-0.02em;}
+  .groupbar .gtag{margin-left:auto;font-family:var(--mono);font-size:11px;opacity:.78;letter-spacing:.04em;}
+
+  .ix{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px;margin-bottom:6px;}
+  .ix a{text-decoration:none;font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:6px 13px;transition:.15s;white-space:nowrap;}
+  .ix a:hover{border-color:var(--brand);color:var(--brand);}
+
+  .ing{margin:26px 0 0;scroll-margin-top:70px;}
+  .ing-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .ing-head .n{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--brand);background:var(--brand-soft);width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .ing-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+  .ing-head .en{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500;}
+  .ing-feat{margin:6px 0 14px 0;font-size:13px;color:var(--ink-soft);max-width:760px;}
+
+  .tablecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-strong);background:var(--surface-2);white-space:nowrap;}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-2);}
+
+  .nameline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .prod{font-weight:700;font-size:13.5px;letter-spacing:-0.01em;}
+  .prod .maker{font-weight:500;font-size:11.5px;color:var(--muted);margin-left:4px;}
+  .dose{font-family:var(--mono);font-size:10.5px;font-weight:600;flex:none;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 6px;}
+  .form{font-family:var(--mono);font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+
+  .price{font-family:var(--mono);font-size:13.5px;font-weight:600;white-space:nowrap;vertical-align:middle;}
+  .chg{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:10.5px;font-weight:600;border-radius:6px;padding:2px 6px;white-space:nowrap;vertical-align:middle;}
+  .chg.up{background:var(--up-soft);color:var(--up);}
+  .chg.down{background:var(--down-soft);color:var(--down);}
+  .chg.flat{background:var(--flat-soft);color:var(--flat);}
+
+  .src .store{font-weight:600;font-size:12.5px;margin-right:7px;}
+  .stock{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:100px;padding:3px 9px;white-space:nowrap;}
+  .stock .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+  .stock.good{background:var(--ok-soft);color:var(--ok);}
+  .stock.normal{background:var(--warn-soft);color:var(--warn);}
+  .stock.low{background:var(--low-soft);color:var(--low);}
+  .stock.caution{background:var(--caution-soft);color:var(--caution);}
+  .src .note{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;}
+
+  /* ---------- 03 구매 전략 ---------- */
+  .actions{display:grid;gap:14px;}
+  .act{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;}
+  .act .pill{flex:none;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:100px;height:fit-content;background:var(--brand-soft);color:var(--brand);white-space:nowrap;}
+  .act h3{margin:0 0 5px;font-size:15px;font-weight:700;letter-spacing:-0.02em;}
+  .act p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.6;}
+  .act strong{color:var(--ink);font-weight:700;}
+
+  /* ---------- 푸터 ---------- */
+  footer{margin-top:48px;border-top:1px solid var(--line);padding:24px 0 56px;}
+  footer .disc{font-size:11.5px;color:var(--muted);line-height:1.6;max-width:760px;}
+  footer .brand{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.03em;}
+
+  /* ---------- 반응형 ---------- */
+  @media (max-width:880px){
+    thead{display:none;}
+    table,tbody,tr,td{display:block;width:100%;}
+    tbody tr{border-bottom:1px solid var(--line);padding:14px 16px;}
+    tbody tr:hover{background:transparent;}
+    tbody td{border:none;padding:5px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;text-align:right;}
+    tbody td::before{content:attr(data-label);font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;flex:none;padding-top:2px;}
+    .src{text-align:right;}
+    .nameline{justify-content:flex-end;}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 16px;}
+    .titles h1{font-size:18px;}
+    .issue{text-align:left;}
+  }
+
+  a:focus-visible,.ix a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brandblock">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="titles">
+        <h1>약국 수익 향상 프로그램</h1>
+        <p class="sub" id="programSub">Weekly OTC Market Intelligence</p>
+      </div>
+    </div>
+    <div class="issue">
+      <div class="tag" id="issueId">ISSUE</div>
+      <div class="week" id="issueWeek"></div>
+      <div class="meta" id="issueMeta"></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabbar">
+  <nav class="wrap tabs" id="catTabs" aria-label="카테고리 선택"></nav>
+</div>
+
+<main class="wrap">
+  <section id="signals">
+    <div class="eyebrow">
+      <span class="no">01</span>
+      <h2 id="summaryTitle">이주의 한 줄 요약</h2>
+      <span class="hint">공급가 변동 · 물류/품절</span>
+    </div>
+    <div class="signals" id="signalGrid"></div>
+  </section>
+
+  <section id="compare">
+    <div class="eyebrow">
+      <span class="no">02</span>
+      <h2>성분별 · 제품별 세부 비교</h2>
+      <span class="hint">효능군 → 성분 → 대표 제품</span>
+    </div>
+    <div class="groupbar" id="groupBar"></div>
+    <nav class="ix" id="ingredientIndex" aria-label="성분 바로가기"></nav>
+    <div id="ingredients"></div>
+  </section>
+
+  <section id="strategy">
+    <div class="eyebrow">
+      <span class="no">03</span>
+      <h2>이번 주 구매 전략</h2>
+      <span class="hint">약국 경영 팁</span>
+    </div>
+    <div class="actions" id="actionList"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="disc">
+      본 리포트의 공급가는 주간 참고 기준이며, 실제 거래가는 도매상·결제조건·주문 수량에 따라 달라질 수 있습니다.
+      최저가구매처·재고 현황은 발행 시점 기준이며 수시로 변동됩니다.
+    </p>
+    <p class="brand">팜셀매니저 · 약국 수익 향상 프로그램</p>
+  </div>
+</footer>
+
+<script src="otc-report-data.js"></script>
+<script>
+/* 데이터는 otc-report-data.js(window.OTC_REPORT)에서 로드 — 리포트·챗봇 공유 */
+const META = window.OTC_REPORT.META;
+const CATEGORIES = window.OTC_REPORT.CATEGORIES;
+
+/* ---------------- 렌더링 ---------------- */
+const won = n => n.toLocaleString('ko-KR') + '원';
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
+
+function renderHead(){
+  document.getElementById('issueId').textContent   = META.issueId;
+  document.getElementById('issueWeek').textContent  = META.week;
+  document.getElementById('issueMeta').textContent  = META.meta;
+  document.getElementById('programSub').textContent = META.programSub;
+}
+
+function changeChip(ch){
+  if(ch.dir==='flat') return `<span class="chg flat">동결</span>`;
+  const arrow = ch.dir==='up' ? '▲' : '▼';
+  return `<span class="chg ${ch.dir}">${arrow} ${ch.amount.toLocaleString('ko-KR')}원</span>`;
+}
+
+function renderSignals(cat){
+  const g = document.getElementById('signalGrid'); g.innerHTML='';
+  cat.signals.forEach(s=>{
+    const c = el('article','sig '+s.type);
+    c.appendChild(el('span','kind',s.kind));
+    c.appendChild(el('h3',null,s.title));
+    c.appendChild(el('p',null,s.html));
+    g.appendChild(c);
+  });
+}
+
+function renderGroup(cat){
+  document.getElementById('groupBar').innerHTML =
+    `<span class="gico">${cat.group.icon}</span>
+     <span class="gname">효능군 · ${cat.group.name}</span>
+     <span class="gtag">${cat.group.tag}</span>`;
+}
+
+function renderIndex(cat){
+  const ix = document.getElementById('ingredientIndex'); ix.innerHTML='';
+  cat.ingredients.forEach((ing,i)=>{
+    const a = el('a',null,`${ing.no} ${ing.name}`);
+    a.href = '#ing-'+i;
+    ix.appendChild(a);
+  });
+}
+
+function renderIngredients(cat){
+  const root = document.getElementById('ingredients'); root.innerHTML='';
+  cat.ingredients.forEach((ing,i)=>{
+    const block = el('div','ing'); block.id='ing-'+i;
+    const head = el('div','ing-head');
+    head.innerHTML = `<span class="n">${ing.no}</span><h3>${ing.name}</h3><span class="en">${ing.en}</span>`;
+    block.appendChild(head);
+    block.appendChild(el('p','ing-feat',ing.feature));
+
+    const card = el('div','tablecard');
+    const rows = ing.products.map(p=>`
+      <tr>
+        <td data-label="제품">
+          <span class="nameline">
+            <span class="dose">${p.dose}</span>
+            <span class="prod">${p.name}<span class="maker">${p.maker}</span></span>
+          </span>
+        </td>
+        <td data-label="제형·규격"><span class="form">${p.form}</span></td>
+        <td data-label="공급가"><span class="price">${won(p.supply)}</span> ${changeChip(p.change)}</td>
+        <td data-label="최저가구매처" class="src">
+          <span class="store">${p.store}</span>
+          <span class="stock ${p.stock.level}"><span class="dot"></span>${p.stock.text}</span>
+          ${p.note?`<span class="note">${p.note}</span>`:''}
+        </td>
+      </tr>`).join('');
+    card.innerHTML = `
+      <table>
+        <thead><tr>
+          <th>제품</th><th>제형·규격</th><th>공급가 (전주 대비)</th><th>최저가구매처 · 재고</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    block.appendChild(card);
+    root.appendChild(block);
+  });
+}
+
+function renderStrategy(cat){
+  const list = document.getElementById('actionList'); list.innerHTML='';
+  cat.strategy.forEach(a=>{
+    const c = el('article','act');
+    c.innerHTML = `<span class="pill">${a.pill}</span><div><h3>${a.title}</h3><p>${a.html}</p></div>`;
+    list.appendChild(c);
+  });
+}
+
+function selectCategory(idx){
+  const cat = CATEGORIES[idx];
+  [...document.getElementById('catTabs').children].forEach((b,i)=>b.classList.toggle('active', i===idx));
+  document.getElementById('summaryTitle').textContent = cat.summaryTitle;
+  renderSignals(cat); renderGroup(cat); renderIndex(cat); renderIngredients(cat); renderStrategy(cat);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderTabs(){
+  const nav = document.getElementById('catTabs');
+  CATEGORIES.forEach((cat,i)=>{
+    const b = document.createElement('button');
+    b.type='button'; b.textContent=cat.tab;
+    b.addEventListener('click',()=>selectCategory(i));
+    nav.appendChild(b);
+  });
+}
+
+renderHead();
+renderTabs();
+selectCategory(0);
+</script>
+</body>
+</html>
